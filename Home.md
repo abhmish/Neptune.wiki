@@ -76,7 +76,11 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 `g.V().hasLabel("Person").project("person","merchants").by("name").by(outE().has("status","Disputed").inV().fold())`
 
-* Identify point of originil of Fraud
+* Find all Merchants where fraud Transactions were done, along with list of Victims
+
+g.V().hasLabel("Merchant").filter(__.inE().has("status","Disputed")).project("merchant","persons").by("name").by(inE().outV().fold())
+
+* Identify point of origin of Fraud
 
 `g.E().
   hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed').
