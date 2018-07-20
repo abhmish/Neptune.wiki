@@ -61,29 +61,47 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 * List Persons
 
-`g.V().hasLabel("Person")`
+`g.V().hasLabel("Person").limit(5)`
+
+==>v[John]
+==>v[Zoey]
+==>v[Ava]
+==>v[Olivia]
+==>v[Mia]
 
 * List Merchants
 
-`g.V().hasLabel("Merchant")`
+`g.V().hasLabel("Merchant").limit(5)`
+
+==>v[Justice]
+==>v[Sears]
+==>v[Sprint]
+==>v[Abercrombie]
+==>v[Wallmart]
 
 * List Persons and merchants where they have done transactions
 
 `g.V().hasLabel("Person").project("person","merchants").by("name").by(out().fold())`
 
-
-* List Persons and merchants where they have done transactions (Disputed only)
-
-`g.V().hasLabel("Person").project("person","merchants").by("name").by(outE().has("status","Disputed").inV().fold())`
+==>[person:John,merchants:[v[Justice],v[Sprint],v[American_Apparel],v[Just_Brew_It],v[Soccer_for_the_City]]]
+==>[person:Zoey,merchants:[v[Abercrombie],v[MacDonalds],v[Just_Brew_It],v[Subway],v[Amazon]]]
+==>[person:Ava,merchants:[v[Sears],v[Wallmart],v[American_Apparel],v[American_Apparel],v[Just_Brew_It]]]
+==>[person:Olivia,merchants:[v[Wallmart],v[Just_Brew_It],v[Soccer_for_the_City],v[Soccer_for_the_City],v[Apple_Store],v[Urban_Outfitters],v[RadioShack],v[Macys]]]
+==>[person:Mia,merchants:[v[Sears],v[MacDonalds],v[Soccer_for_the_City],v[Soccer_for_the_City],v[Starbucks],v[Amazon]]]
+==>[person:Madison,merchants:[v[Abercrombie],v[Wallmart],v[MacDonalds],v[Subway],v[Apple_Store],v[Urban_Outfitters],v[RadioShack],v[Amazon],v[Macys]]]
+==>[person:Paul,merchants:[v[Sears],v[Wallmart],v[Just_Brew_It],v[Starbucks],v[Apple_Store],v[Urban_Outfitters],v[RadioShack],v[Macys]]]
+==>[person:Jean,merchants:[v[Abercrombie],v[Wallmart],v[Soccer_for_the_City],v[Subway],v[Amazon]]]
+==>[person:Dan,merchants:[v[MacDonalds],v[MacDonalds],v[Soccer_for_the_City],v[Amazon]]]
+==>[person:Marc,merchants:[v[Sears],v[Wallmart],v[American_Apparel],v[Soccer_for_the_City],v[Apple_Store],v[Urban_Outfitters],v[RadioShack],v[Amazon],v[Macys]]]
 
 * Find all Merchants where fraud Transactions were done, along with list of Victims
 
-`g.V().hasLabel("Merchant").filter(__.inE().has("status","Disputed")).project("merchant","persons").by("name").by(inE().outV().fold())
+`g.V().hasLabel("Merchant").filter(__.inE().has("status","Disputed")).project("merchant","persons").by("name").by(inE().outV().fold())`
 
 ==>[merchant:Apple_Store,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
 ==>[merchant:Urban_Outfitters,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
 ==>[merchant:RadioShack,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
-==>[merchant:Macys,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]] '
+==>[merchant:Macys,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]] 
 
 * Identify point of origin of Fraud
 
