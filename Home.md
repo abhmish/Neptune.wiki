@@ -114,6 +114,8 @@ refer this to setup Gremlin console and connect to your Neptune cluster
   group().by('name').by(__.select('victim').by('name').fold()).
   toList()`
 
+==>[Sears:[Marc,Paul],Wallmart:[Marc,Paul,Madison,Olivia],Abercrombie:[Madison],MacDonalds:[Madison],Soccer_for_the_City:[Marc,Olivia,Olivia],Amazon:[Marc,Madison],Just_Brew_It:[Paul,Olivia],American_Apparel:[Marc],Starbucks:[Paul],Subway:[Madison]]
+
 
 
 
