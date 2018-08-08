@@ -103,6 +103,34 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 ==>[merchant:RadioShack,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
 ==>[merchant:Macys,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]] 
 
+* Find all Undisputed transactions done prior to Disputed transactions
+
+`g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").
+......1> select("victim","merchants", "undisputed").
+......2> by('name').
+......3> by('name').
+......4> by(__.project('amount','time').by('amount').by('time')).dedup()`
+
+
+==>[victim:Paul,merchants:Sears,undisputed:[amount:475,time:Fri Mar 28 00:00:00 UTC 2014]]
+==>[victim:Paul,merchants:Wallmart,undisputed:[amount:654,time:Thu Mar 20 00:00:00 UTC 2014]]
+==>[victim:Paul,merchants:Just_Brew_It,undisputed:[amount:986,time:Thu Apr 17 00:00:00 UTC 2014]]
+==>[victim:Paul,merchants:Starbucks,undisputed:[amount:239,time:Thu May 15 00:00:00 UTC 2014]]
+==>[victim:Madison,merchants:Abercrombie,undisputed:[amount:19,time:Tue Jul 29 00:00:00 UTC 2014]]
+==>[victim:Madison,merchants:Wallmart,undisputed:[amount:91,time:Sun Jun 29 00:00:00 UTC 2014]]
+==>[victim:Madison,merchants:MacDonalds,undisputed:[amount:630,time:Mon Oct 06 00:00:00 UTC 2014]]
+==>[victim:Madison,merchants:Subway,undisputed:[amount:352,time:Tue Dec 16 00:00:00 UTC 2014]]
+==>[victim:Madison,merchants:Amazon,undisputed:[amount:147,time:Sun Aug 03 00:00:00 UTC 2014]]
+==>[victim:Olivia,merchants:Wallmart,undisputed:[amount:231,time:Sat Jul 12 00:00:00 UTC 2014]]
+==>[victim:Olivia,merchants:Just_Brew_It,undisputed:[amount:742,time:Tue Aug 12 00:00:00 UTC 2014]]
+==>[victim:Olivia,merchants:Soccer_for_the_City,undisputed:[amount:74,time:Thu Sep 04 00:00:00 UTC 2014]]
+==>[victim:Olivia,merchants:Soccer_for_the_City,undisputed:[amount:924,time:Sat Oct 04 00:00:00 UTC 2014]]
+==>[victim:Marc,merchants:Sears,undisputed:[amount:430,time:Sun Aug 10 00:00:00 UTC 2014]]
+==>[victim:Marc,merchants:Wallmart,undisputed:[amount:964,time:Sat Mar 22 00:00:00 UTC 2014]]
+==>[victim:Marc,merchants:American_Apparel,undisputed:[amount:336,time:Thu Apr 03 00:00:00 UTC 2014]]
+==>[victim:Marc,merchants:Soccer_for_the_City,undisputed:[amount:11,time:Thu Sep 04 00:00:00 UTC 2014]]
+==>[victim:Marc,merchants:Amazon,undisputed:[amount:134,time:Mon Apr 14 00:00:00 UTC 2014]]
+
 * Identify point of origin of Fraud
 
 `g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").group().
