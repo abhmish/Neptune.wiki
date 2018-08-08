@@ -106,30 +106,31 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 * Find all Undisputed transactions done prior to Disputed transactions
 
 `g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").
-select("victim","merchants", "undisputed").
-by('name').
-by('name').
-by(__.project('amount','time').by('amount').by('time'))`
+project("Victim","Merchants", "Amount","Time").
+by(__.select('victim').by('name')).
+by(__.select('merchants').by('name')).
+by(__.select('undisputed').by('amount')).
+by(__.select('undisputed').by('time')).dedup()`
 
 
-==>[victim:Paul,merchants:Sears,undisputed:[amount:475,time:Fri Mar 28 00:00:00 UTC 2014]]
-==>[victim:Paul,merchants:Wallmart,undisputed:[amount:654,time:Thu Mar 20 00:00:00 UTC 2014]]
-==>[victim:Paul,merchants:Just_Brew_It,undisputed:[amount:986,time:Thu Apr 17 00:00:00 UTC 2014]]
-==>[victim:Paul,merchants:Starbucks,undisputed:[amount:239,time:Thu May 15 00:00:00 UTC 2014]]
-==>[victim:Madison,merchants:Abercrombie,undisputed:[amount:19,time:Tue Jul 29 00:00:00 UTC 2014]]
-==>[victim:Madison,merchants:Wallmart,undisputed:[amount:91,time:Sun Jun 29 00:00:00 UTC 2014]]
-==>[victim:Madison,merchants:MacDonalds,undisputed:[amount:630,time:Mon Oct 06 00:00:00 UTC 2014]]
-==>[victim:Madison,merchants:Subway,undisputed:[amount:352,time:Tue Dec 16 00:00:00 UTC 2014]]
-==>[victim:Madison,merchants:Amazon,undisputed:[amount:147,time:Sun Aug 03 00:00:00 UTC 2014]]
-==>[victim:Olivia,merchants:Wallmart,undisputed:[amount:231,time:Sat Jul 12 00:00:00 UTC 2014]]
-==>[victim:Olivia,merchants:Just_Brew_It,undisputed:[amount:742,time:Tue Aug 12 00:00:00 UTC 2014]]
-==>[victim:Olivia,merchants:Soccer_for_the_City,undisputed:[amount:74,time:Thu Sep 04 00:00:00 UTC 2014]]
-==>[victim:Olivia,merchants:Soccer_for_the_City,undisputed:[amount:924,time:Sat Oct 04 00:00:00 UTC 2014]]
-==>[victim:Marc,merchants:Sears,undisputed:[amount:430,time:Sun Aug 10 00:00:00 UTC 2014]]
-==>[victim:Marc,merchants:Wallmart,undisputed:[amount:964,time:Sat Mar 22 00:00:00 UTC 2014]]
-==>[victim:Marc,merchants:American_Apparel,undisputed:[amount:336,time:Thu Apr 03 00:00:00 UTC 2014]]
-==>[victim:Marc,merchants:Soccer_for_the_City,undisputed:[amount:11,time:Thu Sep 04 00:00:00 UTC 2014]]
-==>[victim:Marc,merchants:Amazon,undisputed:[amount:134,time:Mon Apr 14 00:00:00 UTC 2014]]
+==>[Victim:Paul,Merchants:Sears,Amount:475,Time:Fri Mar 28 00:00:00 UTC 2014]
+==>[Victim:Paul,Merchants:Wallmart,Amount:654,Time:Thu Mar 20 00:00:00 UTC 2014]
+==>[Victim:Paul,Merchants:Just_Brew_It,Amount:986,Time:Thu Apr 17 00:00:00 UTC 2014]
+==>[Victim:Paul,Merchants:Starbucks,Amount:239,Time:Thu May 15 00:00:00 UTC 2014]
+==>[Victim:Madison,Merchants:Abercrombie,Amount:19,Time:Tue Jul 29 00:00:00 UTC 2014]
+==>[Victim:Madison,Merchants:Wallmart,Amount:91,Time:Sun Jun 29 00:00:00 UTC 2014]
+==>[Victim:Madison,Merchants:MacDonalds,Amount:630,Time:Mon Oct 06 00:00:00 UTC 2014]
+==>[Victim:Madison,Merchants:Subway,Amount:352,Time:Tue Dec 16 00:00:00 UTC 2014]
+==>[Victim:Madison,Merchants:Amazon,Amount:147,Time:Sun Aug 03 00:00:00 UTC 2014]
+==>[Victim:Olivia,Merchants:Wallmart,Amount:231,Time:Sat Jul 12 00:00:00 UTC 2014]
+==>[Victim:Olivia,Merchants:Just_Brew_It,Amount:742,Time:Tue Aug 12 00:00:00 UTC 2014]
+==>[Victim:Olivia,Merchants:Soccer_for_the_City,Amount:74,Time:Thu Sep 04 00:00:00 UTC 2014]
+==>[Victim:Olivia,Merchants:Soccer_for_the_City,Amount:924,Time:Sat Oct 04 00:00:00 UTC 2014]
+==>[Victim:Marc,Merchants:Sears,Amount:430,Time:Sun Aug 10 00:00:00 UTC 2014]
+==>[Victim:Marc,Merchants:Wallmart,Amount:964,Time:Sat Mar 22 00:00:00 UTC 2014]
+==>[Victim:Marc,Merchants:American_Apparel,Amount:336,Time:Thu Apr 03 00:00:00 UTC 2014]
+==>[Victim:Marc,Merchants:Soccer_for_the_City,Amount:11,Time:Thu Sep 04 00:00:00 UTC 2014]
+==>[Victim:Marc,Merchants:Amazon,Amount:134,Time:Mon Apr 14 00:00:00 UTC 2014]
 
 * Identify point of origin of Fraud
 
