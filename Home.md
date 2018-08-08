@@ -106,10 +106,10 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 * Find all Undisputed transactions done prior to Disputed transactions
 
 `g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").
-......1> select("victim","merchants", "undisputed").
-......2> by('name').
-......3> by('name').
-......4> by(__.project('amount','time').by('amount').by('time')).dedup()`
+select("victim","merchants", "undisputed").
+by('name').
+by('name').
+by(__.project('amount','time').by('amount').by('time'))`
 
 
 ==>[victim:Paul,merchants:Sears,undisputed:[amount:475,time:Fri Mar 28 00:00:00 UTC 2014]]
