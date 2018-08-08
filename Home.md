@@ -113,8 +113,16 @@ by(__.unfold().select('t').dedup().count()).
 by(__.unfold().select('victim').coalesce(__.values('name')).dedup().fold())).
 unfold().select(values).dedup()`
 
-==>[Sears:[Marc,Paul],Wallmart:[Marc,Paul,Madison,Olivia],Abercrombie:[Madison],MacDonalds:[Madison],Soccer_for_the_City:[Marc,Olivia,Olivia],Amazon:[Marc,Madison],Just_Brew_It:[Paul,Olivia],American_Apparel:[Marc],Starbucks:[Paul],Subway:[Madison]]
-
+==>[Suspicious_Store:Sears,Count:2,Victims:[Paul,Marc]]
+==>[Suspicious_Store:Wallmart,Count:4,Victims:[Paul,Madison,Olivia,Marc]]
+==>[Suspicious_Store:Abercrombie,Count:1,Victims:[Madison]]
+==>[Suspicious_Store:MacDonalds,Count:1,Victims:[Madison]]
+==>[Suspicious_Store:Soccer_for_the_City,Count:3,Victims:[Olivia,Marc]]
+==>[Suspicious_Store:Just_Brew_It,Count:2,Victims:[Paul,Olivia]]
+==>[Suspicious_Store:Amazon,Count:2,Victims:[Madison,Marc]]
+==>[Suspicious_Store:Starbucks,Count:1,Victims:[Paul]]
+==>[Suspicious_Store:Subway,Count:1,Victims:[Madison]]
+==>[Suspicious_Store:American_Apparel,Count:1,Victims:[Marc]]
 
 
 
