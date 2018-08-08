@@ -105,14 +105,13 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 * Identify point of origin of Fraud
 
-`g.E().
-  hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed').
-  outV().as('victim').
-  outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').
-  filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).dedup().             
-  inV().as('store').
-  group().by('name').by(__.select('victim').by('name').fold()).
-  toList()`
+`g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").group().
+by(__.select('merchants').coalesce(__.values('name'))).
+by(__.fold().project('Suspicious_Store', 'Count', 'Victims').
+by(__.unfold().select('merchants').coalesce(__.values('name'))).
+by(__.unfold().select('t').dedup().count()).
+by(__.unfold().select('victim').coalesce(__.values('name')).dedup().fold())).
+unfold().select(values).dedup()`
 
 ==>[Sears:[Marc,Paul],Wallmart:[Marc,Paul,Madison,Olivia],Abercrombie:[Madison],MacDonalds:[Madison],Soccer_for_the_City:[Marc,Olivia,Olivia],Amazon:[Marc,Madison],Just_Brew_It:[Paul,Olivia],American_Apparel:[Marc],Starbucks:[Paul],Subway:[Madison]]
 
