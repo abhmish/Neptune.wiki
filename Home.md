@@ -156,7 +156,7 @@ unfold().select(values).dedup()`
 
 
 
-#  Scenario 2: Bank Card Fraud Detection Using Amazon Neptune
+#  Scenario 2: Bank Fraud Detection Using Amazon Neptune
 
 ## Steps:
 
