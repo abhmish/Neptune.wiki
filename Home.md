@@ -1,5 +1,3 @@
-#  Fraud Detection Using Amazon Neptune
-
 With Amazon Neptune, you can use relationships to process financial and purchase transactions in near real time to easily detect fraud patterns. Neptune provides a fully managed service to execute fast graph queries to detect that a potential purchaser is using the same email address and credit card as a known fraud case. If you are building a retail fraud detection application, Neptune can help you build graph queries to easily detect relationship patterns like multiple people associated with a personal email address, or multiple people sharing the same IP address but residing in different physical addresses.
 
 Amazon Neptune Supports two widely used Open Standards for Graph Database; 
@@ -7,6 +5,9 @@ Amazon Neptune Supports two widely used Open Standards for Graph Database;
 2. RDF Graphs
 
 For this demo we are going to use Property Graphs
+
+# Scenario 1: Credit Card Fraud Detection Using Amazon Neptune
+
 
 ## Steps:
 
@@ -155,3 +156,67 @@ unfold().select(values).dedup()`
 
 
 
+#  Scenario 2: Bank Card Fraud Detection Using Amazon Neptune
+
+## Steps:
+
+1. Bulk Load data into Neptune
+2. Query data using Apache TinkerPop Gremlin
+
+
+## 1. Bulk Load data into Neptune
+
+Neptune currently support connecting from EC2 instance inside VPC same as that of Neptune cluster. The cloudformation stack has created EC2 instance. 
+
+Open terminal inside EC2 instance created and run following command in terminal
+
+`curl -X POST `
+    `-H 'Content-Type: application/json' `
+    `http://<your-neptune-endpoint>:8182/loader -d '`
+    `{ `
+      `"source" : "s3://neptune101/", `
+      `"accessKey" : "", `
+      `"secretKey" : "",`
+      `"format" : "csv", `
+      `"region" : "us-east-1", `
+      `"failOnError" : "FALSE"`
+    `}'`
+
+This loads three datasets into Neptune; 1. List of Persons 2. List of Merchants 3. Transactions done by Person at Merchants
+
+You can view the sample datasets at: s3://neptune101
+
+The load command returns a load identifier which can be used to query the status of load request
+
+`curl -X GET 'http://<your-neptune-endpoint>:8182/loader/<load-id>?details=true&errors=true&page=1&errorsPerPage=3'
+`
+
+For more information about loading data into Amazon Neptune visit: [https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load.html](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load.html)
+
+
+## 2. Query data using Apache TinkerPop Gremlin
+
+We are going to use Apache TinkerPop Gremlin to query data. 
+
+refer this to setup Gremlin console and connect to your Neptune cluster
+
+[https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-gremlin-console.html](https://docs.aws.amazon.com/neptune/latest/userguide/access-graph-gremlin-console.html)
+
+
+* Find account holders who share more than one piece of legitimate contact information 
+
+`g.V().hasLabel("AccountHolder").as("ah").outE().inV().as("ci").group().by(__.select("ci").by()).by(__.select("ah").by().fold()).unfold().as("mapped").project("FraudRing","ContactType","RingSize").by(__.select("mapped").select(values).unfold().as("ah1").select("ah1").coalesce(__.values("UniqueId")).fold()).by(__.select("mapped").select(keys).as("temp").select("temp").by(label)).by(__.select("mapped").select(values).unfold().count()).order().by(select("RingSize"),decr).where(__.select("RingSize").is(gt(1)))`
+
+==>[FraudRing:[MattSmith,JohnDoe,JaneAppleseed],ContactType:Address,RingSize:3]
+==>[FraudRing:[MattSmith,JaneAppleseed],ContactType:SSN,RingSize:2]
+==>[FraudRing:[JohnDoe,JaneAppleseed],ContactType:PhoneNumber,RingSize:2]
+
+
+* Determine the financial risk of a possible fraud ring
+
+`g.V().hasLabel("AccountHolder").as("ah").outE().as("r").inV().as("ci").group().by(__.select("ci").by()).by(__.select("ah").by().fold()).unfold().as("mapped").project("FraudRing","ContactType","RingSize","FinancialRisk").by(__.select("mapped").select(values).unfold().as("ah1").select("ah1").coalesce(__.values("UniqueId")).fold()).by(__.select("mapped").select(keys).as("temp").select("temp").by(label)).by(__.select("mapped").select(values).unfold().count()).by(__.select('mapped').select(values).unfold().outE().dedup().or(__.hasLabel("HAS_CREDITCARD"),__.hasLabel("HAS_UNSECUREDLOAN")).dedup().choose(__.label()).option("HAS_CREDITCARD",__.inV().values("Limit")).option("HAS_UNSECUREDLOAN",__.inV().values("Balance")).sum()).order().by(select("RingSize"),decr).where(__.select('RingSize').is(gt(1)))`
+
+
+==>[FraudRing:[JohnDoe,JaneAppleseed,MattSmith],ContactType:Address,RingSize:3,FinancialRisk:34386]
+==>[FraudRing:[JaneAppleseed,MattSmith],ContactType:SSN,RingSize:2,FinancialRisk:29386]
+==>[FraudRing:[JaneAppleseed,JohnDoe],ContactType:PhoneNumber,RingSize:2,FinancialRisk:18045]
