@@ -28,17 +28,19 @@ Neptune currently support connecting from EC2 instance inside VPC same as that o
 
 Open terminal inside EC2 instance created and run following command in terminal
 
-`curl -X POST `
-    `-H 'Content-Type: application/json' `
-    `http://<your-neptune-endpoint>:8182/loader -d '`
-    `{ `
-      `"source" : "s3://neptune101/", `
-      `"accessKey" : "", `
-      `"secretKey" : "",`
-      `"format" : "csv", `
-      `"region" : "us-east-1", `
-      `"failOnError" : "FALSE"`
-    `}'`
+```
+curl -X POST 
+    -H 'Content-Type: application/json' 
+    http://<your-neptune-endpoint>:8182/loader -d '
+    { 
+      "source" : "s3://neptune101/creditcardfraud",
+      "accessKey" : "",
+      "secretKey" : "",
+      "format" : "csv",
+      "region" : "us-east-1",
+      "failOnError" : "FALSE"
+    }'
+```
 
 This loads three datasets into Neptune; 1. List of Persons 2. List of Merchants 3. Transactions done by Person at Merchants
 
@@ -64,11 +66,14 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 `g.V().hasLabel("Person").limit(5)`
 
+
+```
 ==>v[John]
 ==>v[Zoey]
 ==>v[Ava]
 ==>v[Olivia]
 ==>v[Mia]
+```
 
 * List Merchants
 
@@ -84,6 +89,7 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 `g.V().hasLabel("Person").project("person","merchants").by("name").by(out().fold())`
 
+```
 ==>[person:John,merchants:[v[Justice],v[Sprint],v[American_Apparel],v[Just_Brew_It],v[Soccer_for_the_City]]]
 ==>[person:Zoey,merchants:[v[Abercrombie],v[MacDonalds],v[Just_Brew_It],v[Subway],v[Amazon]]]
 ==>[person:Ava,merchants:[v[Sears],v[Wallmart],v[American_Apparel],v[American_Apparel],v[Just_Brew_It]]]
@@ -95,25 +101,31 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 ==>[person:Dan,merchants:[v[MacDonalds],v[MacDonalds],v[Soccer_for_the_City],v[Amazon]]]
 ==>[person:Marc,merchants:[v[Sears],v[Wallmart],v[American_Apparel],v[Soccer_for_the_City],v[Apple_Store],v[Urban_Outfitters],v[RadioShack],v[Amazon],v[Macys]]]
 
+```
+
 * Find all Merchants where fraud Transactions were done, along with list of Victims
 
 `g.V().hasLabel("Merchant").filter(__.inE().has("status","Disputed")).project("merchant","persons").by("name").by(inE().outV().fold())`
 
+```
 ==>[merchant:Apple_Store,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
 ==>[merchant:Urban_Outfitters,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
 ==>[merchant:RadioShack,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
 ==>[merchant:Macys,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]] 
+```
 
 * Find all Undisputed transactions done prior to Disputed transactions
 
-`g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").
+```
+g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").
 project("Victim","Merchants", "Amount","Time").
 by(__.select('victim').by('name')).
 by(__.select('merchants').by('name')).
 by(__.select('undisputed').by('amount')).
-by(__.select('undisputed').by('time')).dedup()`
+by(__.select('undisputed').by('time')).dedup()
+```
 
-
+```
 ==>[Victim:Paul,Merchants:Sears,Amount:475,Time:Fri Mar 28 00:00:00 UTC 2014]
 ==>[Victim:Paul,Merchants:Wallmart,Amount:654,Time:Thu Mar 20 00:00:00 UTC 2014]
 ==>[Victim:Paul,Merchants:Just_Brew_It,Amount:986,Time:Thu Apr 17 00:00:00 UTC 2014]
@@ -132,18 +144,27 @@ by(__.select('undisputed').by('time')).dedup()`
 ==>[Victim:Marc,Merchants:American_Apparel,Amount:336,Time:Thu Apr 03 00:00:00 UTC 2014]
 ==>[Victim:Marc,Merchants:Soccer_for_the_City,Amount:11,Time:Thu Sep 04 00:00:00 UTC 2014]
 ==>[Victim:Marc,Merchants:Amazon,Amount:134,Time:Mon Apr 14 00:00:00 UTC 2014]
+```
 
 * Identify point of origin of Fraud
 
-`g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").group().
-by(__.select('merchants').coalesce(__.values('name'))).
-by(__.fold().project('Suspicious_Store', 'Count', 'Victims').
-by(__.unfold().select('merchants').coalesce(__.values('name'))).
-by(__.unfold().select('t').dedup().count()).
-by(__.unfold().select('victim').coalesce(__.values('name')).dedup().fold())).
-unfold().select(values).dedup()`
+```
+g.E(). 
+hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). 
+outV().as('victim'). 
+outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').
+filter(__.select('undisputed').where('undisputed', lt('disputed')).
+by('time')).as("t").inV().as("merchants").
+select("merchants","t","victim").group().
+    by(__.select('merchants').coalesce(__.values('name'))).
+    by(__.fold().project('Suspicious_Store', 'Count', 'Victims').
+        by(__.unfold().select('merchants').coalesce(__.values('name'))).
+        by(__.unfold().select('t').dedup().count()).
+        by(__.unfold().select('victim').coalesce(__.values('name')).dedup().fold())).
+unfold().select(values).dedup()
+```
 
-==>[Suspicious_Store:Sears,Count:2,Victims:[Paul,Marc]]
+```==>[Suspicious_Store:Sears,Count:2,Victims:[Paul,Marc]]
 ==>[Suspicious_Store:Wallmart,Count:4,Victims:[Paul,Madison,Olivia,Marc]]
 ==>[Suspicious_Store:Abercrombie,Count:1,Victims:[Madison]]
 ==>[Suspicious_Store:MacDonalds,Count:1,Victims:[Madison]]
@@ -153,7 +174,7 @@ unfold().select(values).dedup()`
 ==>[Suspicious_Store:Starbucks,Count:1,Victims:[Paul]]
 ==>[Suspicious_Store:Subway,Count:1,Victims:[Madison]]
 ==>[Suspicious_Store:American_Apparel,Count:1,Victims:[Marc]]
-
+```
 
 
 #  Scenario 2: Bank Fraud Detection Using Amazon Neptune
@@ -171,17 +192,19 @@ Neptune currently support connecting from EC2 instance inside VPC same as that o
 
 Open terminal inside EC2 instance created and run following command in terminal
 
-`curl -X POST `
-    `-H 'Content-Type: application/json' `
-    `http://<your-neptune-endpoint>:8182/loader -d '`
-    `{ `
-      `"source" : "s3://neptune101/", `
-      `"accessKey" : "", `
-      `"secretKey" : "",`
-      `"format" : "csv", `
-      `"region" : "us-east-1", `
-      `"failOnError" : "FALSE"`
-    `}'`
+```
+curl -X POST 
+    -H 'Content-Type: application/json' 
+    http://<your-neptune-endpoint>:8182/loader -d '
+    { 
+      "source" : "s3://neptune101/fraudring",
+      "accessKey" : "",
+      "secretKey" : "",
+      "format" : "csv",
+      "region" : "us-east-1",
+      "failOnError" : "FALSE"
+    }'
+```
 
 This loads three datasets into Neptune; 1. List of Persons 2. List of Merchants 3. Transactions done by Person at Merchants
 
