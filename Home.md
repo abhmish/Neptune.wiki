@@ -105,7 +105,7 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 * Find all Merchants where fraud Transactions were done, along with list of Victims
 
-`g.V().hasLabel("Merchant").filter(__.inE().has("status","Disputed")).project("merchant","persons").by("name").by(inE().outV().fold())`
+g.V().hasLabel("Merchant").filter(__.inE().has("status","Disputed")).project("merchant","persons").by("name").by(inE().outV().fold())
 
 ```
 ==>[merchant:Apple_Store,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
