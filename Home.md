@@ -207,6 +207,7 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 `g.V().hasLabel("AccountHolder").as("ah").outE().inV().as("ci").group().by(__.select("ci").by()).by(__.select("ah").by().fold()).unfold().as("mapped").project("FraudRing","ContactType","RingSize").by(__.select("mapped").select(values).unfold().as("ah1").select("ah1").coalesce(__.values("UniqueId")).fold()).by(__.select("mapped").select(keys).as("temp").select("temp").by(label)).by(__.select("mapped").select(values).unfold().count()).order().by(select("RingSize"),decr).where(__.select("RingSize").is(gt(1)))`
 
+
 ==>[FraudRing:[MattSmith,JohnDoe,JaneAppleseed],ContactType:Address,RingSize:3]
 ==>[FraudRing:[MattSmith,JaneAppleseed],ContactType:SSN,RingSize:2]
 ==>[FraudRing:[JohnDoe,JaneAppleseed],ContactType:PhoneNumber,RingSize:2]
