@@ -206,7 +206,8 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 * Find account holders who share more than one piece of legitimate contact information 
 
-```g.V().hasLabel("AccountHolder").as("ah").outE().as("r").inV().as("ci").
+```
+g.V().hasLabel("AccountHolder").as("ah").outE().as("r").inV().as("ci").
 group().
 by(__.select("ci").by()).
 by(__.select("ah").by().fold()).
@@ -230,7 +231,8 @@ where(__.select('RingSize').is(gt(1)))
 
 * Determine the financial risk of a possible fraud ring
 
-```g.V().hasLabel("AccountHolder").as("ah").outE().as("r").inV().as("ci").
+```
+g.V().hasLabel("AccountHolder").as("ah").outE().as("r").inV().as("ci").
 group().
 by(__.select("ci").by()).
 by(__.select("ah").by().fold()).
