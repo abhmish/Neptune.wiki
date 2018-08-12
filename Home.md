@@ -158,6 +158,7 @@ unfold().select(values).dedup()`
 
 #  Scenario 2: Bank Fraud Detection Using Amazon Neptune
 
+
 ## Steps:
 
 1. Bulk Load data into Neptune
