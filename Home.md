@@ -31,8 +31,7 @@ Open terminal inside EC2 instance created and run following command in terminal
 ```
 curl -X POST 
     -H 'Content-Type: application/json' 
-    http://<your-neptune-endpoint>:8182/loader -d '
-    { 
+    http://<your-neptune-endpoint>:8182/loader -d '{ 
       "source" : "s3://neptune101/creditcardfraud",
       "accessKey" : "",
       "secretKey" : "",
@@ -105,7 +104,13 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 * Find all Merchants where fraud Transactions were done, along with list of Victims
 
-g.V().hasLabel("Merchant").filter(__.inE().has("status","Disputed")).project("merchant","persons").by("name").by(inE().outV().fold())
+```
+g.V().
+hasLabel("Merchant").
+filter(__.inE().has("status","Disputed")).
+project("merchant","persons").by("name").by(inE().outV().fold())
+
+```
 
 ```
 ==>[merchant:Apple_Store,persons:[v[Paul],v[Marc],v[Olivia],v[Madison]]]
@@ -117,12 +122,16 @@ g.V().hasLabel("Merchant").filter(__.inE().has("status","Disputed")).project("me
 * Find all Undisputed transactions done prior to Disputed transactions
 
 ```
-g.E(). hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed'). outV().as('victim'). outE('HAS_BOUGHT_AT').has('status', 'Undisputed').as('undisputed').filter(__.select('undisputed').where('undisputed', lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").
+g.E().
+hasLabel('HAS_BOUGHT_AT').has('status', 'Disputed').as('disputed').
+outV().as('victim').
+outE('HAS_BOUGHT_AT').has('status','Undisputed').as('undisputed').
+filter(__.select('undisputed').where('undisputed',lt('disputed')).by('time')).as("t").inV().as("merchants").select("merchants","t","victim").
 project("Victim","Merchants", "Amount","Time").
-by(__.select('victim').by('name')).
-by(__.select('merchants').by('name')).
-by(__.select('undisputed').by('amount')).
-by(__.select('undisputed').by('time')).dedup()
+  by(__.select('victim').by('name')).
+  by(__.select('merchants').by('name')).
+  by(__.select('undisputed').by('amount')).
+  by(__.select('undisputed').by('time')).dedup()
 ```
 
 ```
