@@ -205,8 +205,22 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 * Find account holders who share more than one piece of legitimate contact information 
 
-`g.V().hasLabel("AccountHolder").as("ah").outE().inV().as("ci").group().by(__.select("ci").by()).by(__.select("ah").by().fold()).unfold().as("mapped").project("FraudRing","ContactType","RingSize").by(__.select("mapped").select(values).unfold().as("ah1").select("ah1").coalesce(__.values("UniqueId")).fold()).by(__.select("mapped").select(keys).as("temp").select("temp").by(label)).by(__.select("mapped").select(values).unfold().count()).order().by(select("RingSize"),decr).where(__.select("RingSize").is(gt(1)))`
-
+```g.V().hasLabel("AccountHolder").as("ah").outE().as("r").inV().as("ci").
+group().
+by(__.select("ci").by()).
+by(__.select("ah").by().fold()).
+unfold().as("mapped").project("FraudRing","ContactType","RingSize","FinancialRisk").
+    by(__.select("mapped").select(values).unfold().as("ah1").select("ah1").coalesce(__.values("UniqueId")).fold()).
+    by(__.select("mapped").select(keys).as("temp").select("temp").by(label)).
+    by(__.select("mapped").select(values).unfold().count()).
+    by(__.select('mapped').select(values).unfold().outE().dedup().
+        or(__.hasLabel("HAS_CREDITCARD"),__.hasLabel("HAS_UNSECUREDLOAN")).dedup().
+        choose(__.label()).
+        option("HAS_CREDITCARD",__.inV().values("Limit")).
+        option("HAS_UNSECUREDLOAN",__.inV().values("Balance")).sum()).
+order().by(select("RingSize"),decr).
+where(__.select('RingSize').is(gt(1)))
+```
 
 ==>[FraudRing:[MattSmith,JohnDoe,JaneAppleseed],ContactType:Address,RingSize:3]
 ==>[FraudRing:[MattSmith,JaneAppleseed],ContactType:SSN,RingSize:2]
@@ -215,8 +229,22 @@ refer this to setup Gremlin console and connect to your Neptune cluster
 
 * Determine the financial risk of a possible fraud ring
 
-`g.V().hasLabel("AccountHolder").as("ah").outE().as("r").inV().as("ci").group().by(__.select("ci").by()).by(__.select("ah").by().fold()).unfold().as("mapped").project("FraudRing","ContactType","RingSize","FinancialRisk").by(__.select("mapped").select(values).unfold().as("ah1").select("ah1").coalesce(__.values("UniqueId")).fold()).by(__.select("mapped").select(keys).as("temp").select("temp").by(label)).by(__.select("mapped").select(values).unfold().count()).by(__.select('mapped').select(values).unfold().outE().dedup().or(__.hasLabel("HAS_CREDITCARD"),__.hasLabel("HAS_UNSECUREDLOAN")).dedup().choose(__.label()).option("HAS_CREDITCARD",__.inV().values("Limit")).option("HAS_UNSECUREDLOAN",__.inV().values("Balance")).sum()).order().by(select("RingSize"),decr).where(__.select('RingSize').is(gt(1)))`
-
+```g.V().hasLabel("AccountHolder").as("ah").outE().as("r").inV().as("ci").
+group().
+by(__.select("ci").by()).
+by(__.select("ah").by().fold()).
+unfold().as("mapped").project("FraudRing","ContactType","RingSize","FinancialRisk").
+    by(__.select("mapped").select(values).unfold().as("ah1").select("ah1").coalesce(__.values("UniqueId")).fold()).
+    by(__.select("mapped").select(keys).as("temp").select("temp").by(label)).
+    by(__.select("mapped").select(values).unfold().count()).
+    by(__.select('mapped').select(values).unfold().outE().dedup().
+        or(__.hasLabel("HAS_CREDITCARD"),__.hasLabel("HAS_UNSECUREDLOAN")).dedup().
+        choose(__.label()).
+        option("HAS_CREDITCARD",__.inV().values("Limit")).
+        option("HAS_UNSECUREDLOAN",__.inV().values("Balance")).sum()).
+order().by(select("RingSize"),decr).
+where(__.select('RingSize').is(gt(1)))
+```
 
 ==>[FraudRing:[JohnDoe,JaneAppleseed,MattSmith],ContactType:Address,RingSize:3,FinancialRisk:34386]
 ==>[FraudRing:[JaneAppleseed,MattSmith],ContactType:SSN,RingSize:2,FinancialRisk:29386]
