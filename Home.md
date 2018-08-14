@@ -251,11 +251,11 @@ project("FraudRing","ContactType","RingSize").
 by(select("RingSize"),decr).
 where(__.select("RingSize").is(gt(1)))
 ```
-
+```
 ==>[FraudRing:[MattSmith,JohnDoe,JaneAppleseed],ContactType:Address,RingSize:3]
 ==>[FraudRing:[MattSmith,JaneAppleseed],ContactType:SSN,RingSize:2]
 ==>[FraudRing:[JohnDoe,JaneAppleseed],ContactType:PhoneNumber,RingSize:2]
-
+```
 
 * Determine the financial risk of a possible fraud ring
 
@@ -275,8 +275,11 @@ unfold().as("mapped").project("FraudRing","ContactType","RingSize","FinancialRis
         option("HAS_UNSECUREDLOAN",__.inV().values("Balance")).sum()).
 order().by(select("RingSize"),decr).
 where(__.select('RingSize').is(gt(1)))
-```
 
+```
+```
 ==>[FraudRing:[JohnDoe,JaneAppleseed,MattSmith],ContactType:Address,RingSize:3,FinancialRisk:34386]
 ==>[FraudRing:[JaneAppleseed,MattSmith],ContactType:SSN,RingSize:2,FinancialRisk:29386]
 ==>[FraudRing:[JaneAppleseed,JohnDoe],ContactType:PhoneNumber,RingSize:2,FinancialRisk:18045]
+
+```
