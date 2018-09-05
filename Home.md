@@ -198,6 +198,7 @@ Graph databases can help to solve problems like fraud ring detection and other s
 
 The sample dataset that we are referring here is consists of account holders and their contact information
 
+![Fraud Ring Graph](https://github.com/abhmish/Neptune/blob/master/img/fraudring.png.jpg)
 
 ## Steps:
 
