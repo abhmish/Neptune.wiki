@@ -40,7 +40,7 @@ Open terminal inside EC2 instance created and run following command in terminal
 curl -X POST 
     -H 'Content-Type: application/json' 
     http://<your-neptune-endpoint>:8182/loader -d '{ 
-      "source" : "s3://<s3bucket>/creditcardfraud",
+      "source" : "s3://<s3-bucket>/creditcardfraud",
       "accessKey" : "",
       "secretKey" : "",
       "format" : "csv",
