@@ -12,6 +12,9 @@ Credit card fraud is a wide-ranging term for theft and fraud committed using or 
 
 The sample dataset that we are referring here is consists of users, merchants and their credit card transactions.
 
+![Credit Card Fraud Graph](https://github.com/abhmish/Neptune/blob/master/img/credicardfraud.jpg)
+
+
 ## Steps:
 
 1. Setup Amazon Neptune Cluster
