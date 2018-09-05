@@ -191,6 +191,10 @@ unfold().select(values).dedup()
 
 #  Scenario 2: Bank Fraud Detection Using Amazon Neptune
 
+Graph databases can help to solve problems like fraud ring detection and other sophisticated fraud problems. The inherent capability of Graph databases to do perform entity link analysis on existing data in realtime. 
+
+The sample dataset that we are referring here is consists of account holders and their contact information
+
 
 ## Steps:
 
@@ -218,7 +222,7 @@ curl -X POST
     }'
 ```
 
-This loads three datasets into Neptune; 1. List of Persons 2. List of Merchants 3. Transactions done by Person at Merchants
+This loads three datasets into Neptune; 1. AccountHolders, 2. Contact Information for Account Holders
 
 You can view the sample datasets at: s3://neptune101
 
