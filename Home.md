@@ -30,6 +30,8 @@ Select the cloud formation template for US EAST Region and Launch
 
 ## 2. Bulk Load data into Neptune
 
+Copy data from [https://github.com/abhmish/Neptune/tree/master/data](https://github.com/abhmish/Neptune/tree/master/data) into your s3 bucket
+
 Neptune currently support connecting from EC2 instance inside VPC same as that of Neptune cluster. The cloudformation stack has created EC2 instance. 
 
 Open terminal inside EC2 instance created and run following command in terminal
@@ -38,7 +40,7 @@ Open terminal inside EC2 instance created and run following command in terminal
 curl -X POST 
     -H 'Content-Type: application/json' 
     http://<your-neptune-endpoint>:8182/loader -d '{ 
-      "source" : "s3://neptune101/creditcardfraud",
+      "source" : "s3://<s3bucket>/creditcardfraud",
       "accessKey" : "",
       "secretKey" : "",
       "format" : "csv",
@@ -208,6 +210,8 @@ The sample dataset that we are referring here is consists of account holders and
 
 ## 1. Bulk Load data into Neptune
 
+Copy data from [https://github.com/abhmish/Neptune/tree/master/data](https://github.com/abhmish/Neptune/tree/master/data) into your s3 bucket
+
 Neptune currently support connecting from EC2 instance inside VPC same as that of Neptune cluster. The cloudformation stack has created EC2 instance. 
 
 Open terminal inside EC2 instance created and run following command in terminal
@@ -217,7 +221,7 @@ curl -X POST
     -H 'Content-Type: application/json' 
     http://<your-neptune-endpoint>:8182/loader -d '
     { 
-      "source" : "s3://neptune101/fraudring",
+      "source" : "s3://<s3-bucket>/fraudring",
       "accessKey" : "",
       "secretKey" : "",
       "format" : "csv",
